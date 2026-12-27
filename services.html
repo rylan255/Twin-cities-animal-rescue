@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Twin Cities Animal Rescue | Adoption, Foster &amp; Volunteer</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
   <header>
@@ -26,8 +27,20 @@
       </nav>
     </div>
   </header>
-
   <main>
+    <section>
+      <h2>Interactive Adoptable Pet Finder &amp; Favorites</h2>
+      <p>Filter current companions by species and save your favorite pets to keep track of your top matches across visits.</p>
+      <label for="species-filter">Filter by Animal Type:</label>
+      <select id="species-filter" name="species-filter">
+        <option value="All">All Adoptable Pets</option>
+        <option value="Dogs">Dogs</option>
+        <option value="Cats">Cats</option>
+        <option value="Small Pets">Small Pets</option>
+      </select>
+      <p id="favorites-summary" class="cta-link" role="status" aria-live="polite"></p>
+      <ul id="pet-finder-grid" class="card-grid"></ul>
+    </section>
     <section>
       <h2>Adoption Process Overview</h2>
       <div class="split-layout">
@@ -43,7 +56,6 @@
         <img src="rescue-feature-small_c.png" alt="Smiling adopter in a wheelchair walking along a sunlit tree-lined park path beside a happy Bernese Mountain Dog">
       </div>
     </section>
-
     <section>
       <h2>Foster Program Overview</h2>
       <div class="split-layout">
@@ -54,7 +66,6 @@
         <img src="rescue-volunteer_c.png" alt="Smiling rescue volunteer wearing a white volunteer shirt kneeling beside a golden-brown dog and holding its paw">
       </div>
     </section>
-
     <section>
       <h2>Volunteer Role Descriptions</h2>
       <ul class="card-grid">
@@ -65,7 +76,6 @@
       </ul>
     </section>
   </main>
-
   <footer>
     <p>&copy; 2026 Twin Cities Animal Rescue. Serving the Minneapolis&ndash;St. Paul Metro Area.</p>
   </footer>
