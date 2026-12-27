@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Twin Cities Animal Rescue | Adoption, Foster &amp; Volunteer</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
 </head>
 <body>
   <header>
@@ -38,7 +37,7 @@
         <option value="Cats">Cats</option>
         <option value="Small Pets">Small Pets</option>
       </select>
-      <p id="favorites-summary" class="cta-link" role="status" aria-live="polite"></p>
+      <p id="favorites-summary" class="cta-link" role="status" aria-live="polite">Saved Favorites (0)</p>
       <ul id="pet-finder-grid" class="card-grid"></ul>
     </section>
     <section>
@@ -79,5 +78,60 @@
   <footer>
     <p>&copy; 2026 Twin Cities Animal Rescue. Serving the Minneapolis&ndash;St. Paul Metro Area.</p>
   </footer>
+  <script>
+    const ADOPTABLE_PETS = [
+      { id: "milo", name: "Milo", species: "Cats", age: "2 years old", summary: "Gentle brown tabby who loves sunny windowsills and quiet afternoons." },
+      { id: "maple", name: "Maple", species: "Dogs", age: "3 years old", summary: "Friendly golden-brown retriever mix who enjoys park walks and fetch." },
+      { id: "pip", name: "Pip", species: "Small Pets", age: "1 year old", summary: "Curious ginger-and-white guinea pig who loves fresh greens and gentle handling." },
+      { id: "bruno", name: "Bruno", species: "Dogs", age: "5 years old", summary: "Calm, affectionate Bernese Mountain Dog mix great with families." }
+    ];
+    const STORAGE_KEYS = { favorites: "tcar_favorite_pets", speciesFilter: "tcar_species_filter" };
+
+    function getSavedFavorites() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites) || "[]"); } catch (e) { return []; }
+    }
+    function toggleFavoritePet(petId) {
+      const current = getSavedFavorites();
+      const updated = current.includes(petId) ? current.filter(id => id !== petId) : current.concat(petId);
+      localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(updated));
+    }
+    function renderFavoritesSummary(favorites) {
+      const box = document.getElementById("favorites-summary");
+      if (favorites.length === 0) {
+        box.textContent = "Saved Favorites (0): Tap Save to Favorites on any pet below.";
+        return;
+      }
+      const names = ADOPTABLE_PETS.filter(p => favorites.includes(p.id)).map(p => p.name);
+      box.textContent = "Saved Favorites (" + names.length + "): " + names.join(", ") + " — saved in browser!";
+    }
+    function renderPetCards(species) {
+      const grid = document.getElementById("pet-finder-grid");
+      const favorites = getSavedFavorites();
+      const visible = species === "All" ? ADOPTABLE_PETS : ADOPTABLE_PETS.filter(p => p.species === species);
+      grid.innerHTML = visible.map(pet => {
+        const saved = favorites.includes(pet.id);
+        return "<li><strong>" + pet.name + " (" + pet.species + " - " + pet.age + "):</strong> " + pet.summary +
+          "<br><button type='button' class='cta-link fav-btn' data-id='" + pet.id + "'>" +
+          (saved ? "Saved in Favorites" : "Save to Favorites") + "</button></li>";
+      }).join("");
+      renderFavoritesSummary(favorites);
+    }
+
+    const select = document.getElementById("species-filter");
+    const grid = document.getElementById("pet-finder-grid");
+    const savedSpecies = localStorage.getItem(STORAGE_KEYS.speciesFilter) || "All";
+    select.value = savedSpecies;
+    renderPetCards(savedSpecies);
+
+    select.addEventListener("change", function () {
+      localStorage.setItem(STORAGE_KEYS.speciesFilter, select.value);
+      renderPetCards(select.value);
+    });
+    grid.addEventListener("click", function (e) {
+      if (!e.target.classList.contains("fav-btn")) return;
+      toggleFavoritePet(e.target.getAttribute("data-id"));
+      renderPetCards(select.value);
+    });
+  </script>
 </body>
 </html>
