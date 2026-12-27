@@ -1,87 +1,163 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Twin Cities Animal Rescue | Contact &amp; Get Involved</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
-</head>
-<body>
-  <header>
-    <div class="header-inner">
-      <div class="brand-bar">
-        <img class="site-logo" src="rescue-logo_c.png" alt="Twin Cities Animal Rescue mint-green pet emblem logo">
-        <div>
-          <h1>Contact Twin Cities Animal Rescue</h1>
-          <p class="tagline">Reach out to volunteer, become a foster parent, or request adoption information.</p>
-        </div>
-      </div>
-      <nav aria-label="Primary Navigation">
-        <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="services.html">Adoption, Foster &amp; Volunteer</a></li>
-          <li><a href="about.html">About Us</a></li>
-          <li><a href="contact.html" aria-current="page">Contact &amp; Get Involved</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-  <main>
-    <section>
-      <h2>Volunteer or Foster Interest Form</h2>
-      <p>Complete the form below and our volunteer or adoption coordinator will follow up within two business days.</p>
-      <form id="inquiry-form" action="#" method="post" novalidate>
-        <fieldset>
-          <legend>Your Contact Information</legend>
-          <label for="full-name">Full Name:</label>
-          <input type="text" id="full-name" name="full-name" required>
-          <span id="full-name-error" style="color:#9B1C1C;font-weight:700;" aria-live="polite"></span>
+// Twin Cities Animal Rescue - Interactive Pet Finder & Form Validation
+const ADOPTABLE_PETS = [
+  { id: "milo", name: "Milo", species: "Cats", age: "2 years old", summary: "Gentle brown tabby who loves sunny windowsills and quiet afternoons." },
+  { id: "maple", name: "Maple", species: "Dogs", age: "3 years old", summary: "Friendly golden-brown retriever mix who enjoys park walks and fetch." },
+  { id: "pip", name: "Pip", species: "Small Pets", age: "1 year old", summary: "Curious ginger-and-white guinea pig who loves fresh greens and gentle handling." },
+  { id: "bruno", name: "Bruno", species: "Dogs", age: "5 years old", summary: "Calm, affectionate Bernese Mountain Dog mix great with families." }
+];
 
-          <label for="email">Email Address:</label>
-          <input type="email" id="email" name="email" required>
-          <span id="email-error" style="color:#9B1C1C;font-weight:700;" aria-live="polite"></span>
-        </fieldset>
-        <fieldset>
-          <legend>How Would You Like to Get Involved?</legend>
-          <label for="interest-type">Interest Type:</label>
-          <select id="interest-type" name="interest-type" required>
-            <option value="">-- Please choose an option --</option>
-            <option value="volunteer">Volunteer</option>
-            <option value="foster">Foster Parent</option>
-            <option value="adoption">Adoption Information</option>
-          </select>
-          <span id="interest-type-error" style="color:#9B1C1C;font-weight:700;" aria-live="polite"></span>
+const DRAFT_FIELD_IDS = ["full-name", "email", "interest-type"];
 
-          <label for="availability">Availability (Days &amp; Times):</label>
-          <input type="text" id="availability" name="availability" placeholder="e.g., Weekends or Tuesday/Thursday evenings" required>
-          <span id="availability-error" style="color:#9B1C1C;font-weight:700;" aria-live="polite"></span>
+const STORAGE_KEYS = {
+  favorites: "tcar_favorite_pets",
+  speciesFilter: "tcar_species_filter",
+  contactDraft: "tcar_contact_draft"
+};
 
-          <label for="pet-experience">Experience with Pets:</label>
-          <select id="pet-experience" name="pet-experience" required>
-            <option value="">-- Select your experience level --</option>
-            <option value="first-time">First-time pet caregiver</option>
-            <option value="some-experience">Some experience caring for dogs or cats</option>
-            <option value="extensive">Extensive or multi-pet experience</option>
-          </select>
-          <span id="pet-experience-error" style="color:#9B1C1C;font-weight:700;" aria-live="polite"></span>
+function getSavedFavorites() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.favorites);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
 
-          <label for="message">Short Message (at least 15 characters):</label>
-          <textarea id="message" name="message" rows="4" required></textarea>
-          <span id="message-error" style="color:#9B1C1C;font-weight:700;" aria-live="polite"></span>
-        </fieldset>
-        <button type="submit">Submit Interest Inquiry</button>
-        <p id="form-status" style="font-weight:700;" role="status" aria-live="polite"></p>
-      </form>
-    </section>
-    <section>
-      <h2>Service Area &amp; Office Hours</h2>
-      <p><strong>Service Area:</strong> Twin Cities Seven-County Metro Area (Minneapolis, St. Paul, and surrounding suburbs).</p>
-      <p><strong>Office Hours:</strong> Tuesday&ndash;Friday: 10:00 AM &ndash; 6:00 PM | Saturday: 10:00 AM &ndash; 4:00 PM | Sunday&ndash;Monday: Closed (Foster &amp; Emergency Support by Appointment).</p>
-    </section>
-  </main>
-  <footer>
-    <p>&copy; 2026 Twin Cities Animal Rescue. Serving the Minneapolis&ndash;St. Paul Metro Area.</p>
-  </footer>
-</body>
-</html>
+function saveFavorites(favorites) {
+  localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(favorites));
+}
+
+function toggleFavoritePet(petId) {
+  const current = getSavedFavorites();
+  const updated = current.includes(petId) ? current.filter(id => id !== petId) : [...current, petId];
+  saveFavorites(updated);
+  return updated;
+}
+
+function renderFavoritesSummary(favorites) {
+  const summaryEl = document.getElementById("favorites-summary");
+  if (!summaryEl) return;
+  if (favorites.length === 0) {
+    summaryEl.textContent = "Saved Favorites (0): Click 'Save to Favorites' on any pet below.";
+    return;
+  }
+  const names = ADOPTABLE_PETS.filter(p => favorites.includes(p.id)).map(p => p.name);
+  summaryEl.textContent = `Saved Favorites (${names.length}): ${names.join(", ")} — saved in your browser!`;
+}
+
+function renderPetCards(selectedSpecies) {
+  const gridEl = document.getElementById("pet-finder-grid");
+  if (!gridEl) return;
+  const favorites = getSavedFavorites();
+  const visiblePets = selectedSpecies === "All" ? ADOPTABLE_PETS : ADOPTABLE_PETS.filter(p => p.species === selectedSpecies);
+
+  gridEl.innerHTML = visiblePets.map(pet => {
+    const isSaved = favorites.includes(pet.id);
+    return `
+      <li>
+        <strong>${pet.name} (${pet.species} - ${pet.age}):</strong> ${pet.summary}<br>
+        <button type="button" class="cta-link favorite-btn" data-pet-id="${pet.id}">
+          ${isSaved ? "Saved in Favorites" : "Save to Favorites"}
+        </button>
+      </li>
+    `;
+  }).join("");
+
+  renderFavoritesSummary(favorites);
+}
+
+function initPetFinder() {
+  const filterSelect = document.getElementById("species-filter");
+  const gridEl = document.getElementById("pet-finder-grid");
+  if (!filterSelect || !gridEl) return;
+
+  const savedSpecies = localStorage.getItem(STORAGE_KEYS.speciesFilter) || "All";
+  filterSelect.value = savedSpecies;
+  renderPetCards(savedSpecies);
+
+  filterSelect.addEventListener("change", () => {
+    localStorage.setItem(STORAGE_KEYS.speciesFilter, filterSelect.value);
+    renderPetCards(filterSelect.value);
+  });
+
+  gridEl.addEventListener("click", event => {
+    const btn = event.target.closest(".favorite-btn");
+    if (!btn) return;
+    toggleFavoritePet(btn.dataset.petId);
+    renderPetCards(filterSelect.value);
+  });
+}
+
+function setFieldError(fieldId, message) {
+  const field = document.getElementById(fieldId);
+  const errorEl = document.getElementById(`${fieldId}-error`);
+  if (!field || !errorEl) return;
+  errorEl.textContent = message;
+  field.style.borderColor = message ? "#9B1C1C" : "";
+}
+
+function validateContactForm() {
+  const fullName = document.getElementById("full-name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const interestType = document.getElementById("interest-type").value;
+  const availability = document.getElementById("availability").value.trim();
+  const petExperience = document.getElementById("pet-experience").value;
+  const message = document.getElementById("message").value.trim();
+  let isValid = true;
+
+  if (fullName.length < 2) { setFieldError("full-name", "Please enter your full name (at least 2 characters)."); isValid = false; } else { setFieldError("full-name", ""); }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setFieldError("email", "Please enter a valid email address (e.g., alex@example.com)."); isValid = false; } else { setFieldError("email", ""); }
+  if (!interestType) { setFieldError("interest-type", "Please select volunteer, foster, or adoption."); isValid = false; } else { setFieldError("interest-type", ""); }
+  if (!availability) { setFieldError("availability", "Please share your days or times of availability."); isValid = false; } else { setFieldError("availability", ""); }
+  if (!petExperience) { setFieldError("pet-experience", "Please select your experience level with pets."); isValid = false; } else { setFieldError("pet-experience", ""); }
+  if (message.length < 15) { setFieldError("message", "Please enter at least 15 characters."); isValid = false; } else { setFieldError("message", ""); }
+
+  return isValid;
+}
+
+function loadSavedContactDraft() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.contactDraft) || "{}");
+    if (saved.fullName) document.getElementById("full-name").value = saved.fullName;
+    if (saved.email) document.getElementById("email").value = saved.email;
+    if (saved.interestType) document.getElementById("interest-type").value = saved.interestType;
+  } catch (e) {}
+}
+
+function saveContactDraft() {
+  localStorage.setItem(STORAGE_KEYS.contactDraft, JSON.stringify({
+    fullName: document.getElementById("full-name").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    interestType: document.getElementById("interest-type").value
+  }));
+}
+
+function initContactForm() {
+  const form = document.getElementById("inquiry-form");
+  const statusEl = document.getElementById("form-status");
+  if (!form || !statusEl) return;
+
+  loadSavedContactDraft();
+  DRAFT_FIELD_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.addEventListener("input", saveContactDraft); el.addEventListener("change", saveContactDraft); }
+  });
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (!validateContactForm()) {
+      statusEl.style.color = "#9B1C1C";
+      statusEl.textContent = "Please fix the highlighted fields above before submitting.";
+      return;
+    }
+    saveContactDraft();
+    const name = document.getElementById("full-name").value.trim();
+    statusEl.style.color = "#164A41";
+    statusEl.textContent = `Thank you, ${name}! Your inquiry is validated and your contact details are saved.`;
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initPetFinder();
+  initContactForm();
+});
